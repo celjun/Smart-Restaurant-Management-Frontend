@@ -1,10 +1,24 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthenticationContext";
+import { useCart } from "../context/CartContext";
 
 export default function Navbar() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { cartItems, lastAdded } = useCart();
+  const [bump, setBump] = useState(false);
+
+  // total quantity in cart
+  const cartQty = useMemo(() => cartItems.reduce((sum, i) => sum + (i.quantity || 0), 0), [cartItems]);
+
+  // brief bump animation when item added
+  useEffect(() => {
+    if (!lastAdded) return;
+    setBump(true);
+    const t = setTimeout(() => setBump(false), 300);
+    return () => clearTimeout(t);
+  }, [lastAdded]);
 
   const handleLogout = () => {
     logout();
@@ -19,7 +33,17 @@ export default function Navbar() {
         {user?.role === "customer" && (
           <>
             <Link to="/menu" className="btn btn-ghost">Menu</Link>
-            <Link to="/cart" className="btn btn-ghost">Cart</Link>
+            <Link to="/cart" className="btn btn-ghost" style={{ position: 'relative' }}>
+              Cart
+              {cartQty > 0 && (
+                <span
+                  className="badge badge-primary"
+                  style={{ position: 'absolute', top: -4, right: -8, transform: bump ? 'scale(1.15)' : 'scale(1)', transition: 'transform 120ms ease' }}
+                >
+                  {cartQty}
+                </span>
+              )}
+            </Link>
             <Link to="/reservation" className="btn btn-ghost">Reservation</Link>
           </>
         )}

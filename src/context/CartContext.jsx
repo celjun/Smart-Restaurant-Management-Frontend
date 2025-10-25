@@ -35,6 +35,11 @@ export const CartProvider = ({ children }) => {
     return saved || '';
   });
 
+  // @teammate: UI indicator support — whenever an item is added, we capture it here
+  // Components like Navbar or a Toast can react to this and show feedback.
+  // Resets automatically by consumers after showing the indicator.
+  const [lastAdded, setLastAdded] = useState(null);
+
   // Persist cart to localStorage
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cartItems));
@@ -58,11 +63,16 @@ export const CartProvider = ({ children }) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
       if (existingItem) {
-        return prevItems.map((i) =>
+        const updated = prevItems.map((i) =>
           i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
         );
+        // mark indicator
+        setLastAdded({ id: item.id, name: item.name, price: item.price, at: Date.now() });
+        return updated;
       }
-      return [...prevItems, { ...item, quantity: 1 }];
+      const updated = [...prevItems, { ...item, quantity: 1 }];
+      setLastAdded({ id: item.id, name: item.name, price: item.price, at: Date.now() });
+      return updated;
     });
   };
 
@@ -153,7 +163,9 @@ export const CartProvider = ({ children }) => {
         orderMethod,
         setOrderMethod,
         checkStock,
-        placeOrder
+        placeOrder,
+        lastAdded,
+        setLastAdded
       }}
     >
       {children}

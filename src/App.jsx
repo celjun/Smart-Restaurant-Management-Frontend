@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AIAssistant from "./components/AIAssistant";
+import CartToast from "./components/CartToast";
 import { AuthContext } from "./context/AuthenticationContext";
 
 // Customer Pages
@@ -49,6 +50,8 @@ export default function App() {
       <Footer />
       {/* AI Assistant available to customers */}
       {user?.role === "customer" && <AIAssistant />}
+      {/* Cart add indicator */}
+      {user?.role === "customer" && <CartToast />}
     </div>
   );
 }
